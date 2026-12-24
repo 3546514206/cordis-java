@@ -9,7 +9,7 @@ ENGINE="$M2/org/junit/jupiter/junit-jupiter-engine/5.11.0/junit-jupiter-engine-5
 YAML="$M2/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar"
 LIBS="$JUNIT:$ENGINE:$YAML"
 # 按依赖拓扑排序；未列出的模块排在最后（字母序）
-ORDER=(cordis-core cordis-logger cordis-logger-console cordis-spec cordis-group cordis-timer cordis-include)
+ORDER=(cordis-core cordis-logger cordis-logger-console cordis-fs cordis-spec cordis-group cordis-timer cordis-include)
 MODULES=("$@")
 if [ ${#MODULES[@]} -eq 0 ]; then
   MODULES=("${ORDER[@]}")
@@ -42,7 +42,7 @@ for module in "${MODULES[@]}"; do
     [ "$other" != "$module" ] && [ -d "build/$other/classes" ] && deps="$deps:$PWD/build/$other/classes"
   done
   [ -f "$module/lib" ] && deps="$deps:$(ls $module/lib/*.jar 2>/dev/null | tr '\n' ':')"
-  javac -Xlint:-options -cp "${deps#:}" -d "$out/classes" $(find "$module/src/main" -name '*.java')
+  javac -Xlint:-options -cp "${deps#:}:$LIBS" -d "$out/classes" $(find "$module/src/main" -name '*.java')
   if [ -n "$(find "$module/src/test" -name '*.java' 2>/dev/null)" ]; then
     javac -Xlint:-options -cp "$out/classes:$deps:$LIBS" -d "$out/test-classes" $(find "$module/src/test" -name '*.java')
     tests=$(cd "$out/test-classes" && find . -name '*Test.class' ! -name '*$*' | sed 's#^\./##; s#\.class$##; s#/#.#g')

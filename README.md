@@ -16,9 +16,10 @@
 | `cordis-spec` | `@cordisjs/spec` | `Spec` 组合子、`Expression` 表达式求值 |
 | `cordis-group` | `@cordisjs/group` | `Group` 组件：把一组配置批量挂载为子 fiber，`settle()` 聚合子项结果 |
 | `cordis-timer` | `@cordisjs/timer` | `Timer` 服务（`setTimeout` / `setInterval` / `throttle` / `debounce`），`Scheduler` 抽象，`RealScheduler` 基于 `ScheduledExecutorService` |
-| `cordis-include` | `@cordisjs/include` | 仅占位，尚未移植 |
+| `cordis-fs` | `@cordisjs/fs/core`、`@cordisjs/fs/memory` | `Fs` 服务（挂载、路由、按能力协商的读写、`copy` / `rename` / `watch`），`FileRef` / `DirRef` 引用，`FsProvider` 接口，内存实现 `MemoryFs` |
+| `cordis-include` | `@cordisjs/include` | `Include` 组件：从 YAML / JSON 文件读取声明并挂成 `Group`，`create` / `update` / `remove` / `commit` 的改动先记入内存日志再写回文件；自带 YAML 解析与输出、glob 过滤 |
 
-依赖关系：`core` ← `logger` ← `logger-console`；`core` ← `spec` ← `group`；`core` ← `timer`。
+依赖关系：`core` ← `logger` ← `logger-console`；`core` ← `spec` ← `group`；`core` ← `timer`；`core` ← `fs`；`fs` + `group` + `spec` ← `include`。
 
 ## 构建与测试
 
@@ -44,7 +45,9 @@ mvn test
 
 ## 已知差异
 
-- `cordis-include` 未移植。
+- `cordis-include` 的 YAML 解析基于 SnakeYAML 的 Composer（只取节点树，不做标签构造），`!!raw`、`!!js` 等 cordis 标签对应 `RawValue` 包装与 JS 表达式对象；输出部分按 `yaml` 包的 `stringify` 逐段重写，测试覆盖了上游用到的写法，不保证对任意 YAML 文档逐字符一致。`picomatch` 由 `cordis.fs.Glob` 实现的子集替代（`*`、`**`、`?`、`[...]`、`{a,b}`）。
+- `cordis-fs` 以 `java.net.URL` 表示位置，`URL.canParse` 的判断由 `Paths` 实现；Node 的 `ReadableStream` 对应 `InputStream`，切片读取（`FileRef.slice`）在 `Slice` 里按上游 `sliceStream` 的规则实现。
+- `Include` 的 `[Service.init]()` 对应 `Component.apply()` 返回 `CompletableFuture`：fiber 在初始读取完成前不会就绪，校验失败会让 fiber 失败并由 logger 记录。
 - `cordis-timer` 的 `Timer` 以 `ScheduledExecutorService` 为后端，所有定时类方法返回 `AsyncDisposable`；测试通过注入 `FakeScheduler` 控制时间，不打真实的时间。
 - `Logger` 的输出格式化由 `Formatter` 负责，与上游 `@cordisjs/logger` 的 `Formatter` 保持同一结构，但 `Inspect` 对 Java 对象（`Map`、`List`、数组、`toString`）的展开规则是按 Java 类型系统重新实现的，不保证与 `util.inspect` 逐字符一致。
 

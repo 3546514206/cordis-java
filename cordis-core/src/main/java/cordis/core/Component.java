@@ -114,7 +114,7 @@ public interface Component {
      * 会被当作元数据读取，与 TS 类组件一致；实现了
      * {@link Initializable} 的实例，其 {@code init()} 会被收集为副作用。
      */
-    static Component of(Class<?> type) {
+    public static Component of(Class<?> type) {
         final Constructor<?> constructor;
         try {
             constructor = type.getConstructor(Context.class, Object.class);

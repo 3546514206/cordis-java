@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>cordis</groupId>
+    <artifactId>cordis-java</artifactId>
+    <version>4.0.0-rc.16</version>
+  </parent>
+
+  <artifactId>cordis-fs</artifactId>
+  <name>cordis-fs</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>cordis</groupId>
+      <artifactId>cordis-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>cordis</groupId>
+      <artifactId>cordis-logger</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+</project>
