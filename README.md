@@ -27,13 +27,6 @@
 mvn test
 ```
 
-`run-tests.sh` 是不依赖 Maven 的另一条路：直接用 `javac` 把各模块编译到 `build/<module>/`，再用 JUnit Platform Launcher 跑测试。它的依赖解析只认已有的 `build/<module>/classes`，所以单独跑某个模块之前要先全量跑过一次：
-
-```bash
-./run-tests.sh                 # 全部，按依赖顺序编译
-./run-tests.sh cordis-group    # 只重跑 group，依赖模块取自 build/ 下已编译的产物
-```
-
 ## 与 TypeScript 版本的对应
 
 移植时遵循几条固定规则，阅读源码时可以按这些规则在两边之间对照：

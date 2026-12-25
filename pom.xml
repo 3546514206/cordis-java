@@ -24,6 +24,7 @@
     <module>cordis-timer</module>
     <module>cordis-logger</module>
     <module>cordis-logger-console</module>
+    <module>cordis-fs</module>
     <module>cordis-spec</module>
     <module>cordis-group</module>
     <module>cordis-include</module>
